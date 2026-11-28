@@ -1,16 +1,40 @@
 ## Redis
-오늘날 대부분의 시스템에서 **세션 또는 캐시 데이터 저장소**로써 도입하는 비정형 데이터베이스 솔루션이다. 시스템 규모에 따라서 단일 인스턴스와 레디스 클러스터를 구성하며 최신 버전에서는 멀티 스레드 I/O를 지원하기는 하나 대부분 성능 상의 이유로 **단일 스레드**로 운용한다. 시스템 아키텍처 상 캐시 계층은 시스템을 더 효율적으로 운영할 수 있도록 구성할 수 있는 장점을 제공하지만 시스템 규모와 저장되는 데이터의 규모에 따라 레디스 클러스터에 대한 관리 문제로 라인과 같은 조직에서는 [레디스 전문 엔지니어](https://careers.linecorp.com/ko/jobs/1095)로 구성된 팀을 별도로 만들기도 한다.  
+Redis는 주로 **세션 또는 캐시 데이터 저장소**로 사용한다. 단일 인스턴스나 Redis Cluster로 구성할 수 있다.
+
+- [Redis 7.4 릴리스 노트](https://redis.io/docs/latest/operate/rc/changelog/version-release-notes/7-4/)
+- [Redis 8.12 릴리스 노트](https://redis.io/docs/latest/develop/whats-new/8-12/)
+
+#### 버전별 보안 지원 종료일(EOL)
+
+2026-11-28 기준.
+
+| 버전 | EOL |
+| --- | --- |
+| 8.12 | 미정 |
+| 8.10 | 미정 |
+| 8.8 | 2027-01-29 |
+| 8.6 | 2026-11-25 |
+| 8.4 | 2026-08-10 |
+| 8.2 | 2030-09-01 |
+| 8.0 | 2026-12-01 |
+| 7.4 | 2029-12-01 |
+| 7.2 | 2029-12-01 |
+| 7.0 | 2024-07-29 |
+| 6.2 | 2027-04-01 |
+| 6.0 | 2022-05-31 |
+| 5.0 | 2022-04-27 |
+
+- [endoflife.date Redis 지원 일정](https://endoflife.date/redis)
+- [Redis 버전 지원 정책](https://redis.io/docs/latest/operate/oss_and_stack/install/version-mgmt/)
 
 #### 클라이언트
-- [redis-cli](https://redis.io/docs/manual/cli/)
-- [lettuce](https://lettuce.io/)
-- [go-redis](https://github.com/go-redis/redis)
+
+- [redis-cli](https://redis.io/docs/latest/develop/tools/cli/)
+- [lettuce](https://redis.github.io/lettuce/)
+- [go-redis](https://github.com/redis/go-redis)
 
 ```shell
-# redis-cli in ubuntu
-$ sudo apt install redis-tools
-$ redis-cli -v
-redis-cli 6.0.16
+$ redis-cli INFO server | grep '^redis_version:'
 ```
 
 #### 글 또는 영상

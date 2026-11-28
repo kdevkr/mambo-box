@@ -1,68 +1,43 @@
-#### Redis용 서버 설치 메뉴얼
+#### Redis용 서버 설치 매뉴얼
 
-- AlmaLinux 8.7  
-- Redis 6 
+- AlmaLinux 8·9
+- Redis 7.4·8.12
+- 아래 예제는 AlmaLinux 9 기준. AlmaLinux 8은 `rockylinux8` 사용.
 
+#### Redis 저장소 등록
 
-#### 기본 패키지 업데이트 및 추가 패키지 설치
 ```shell
-$ sudo dnf update -y
-$ sudo dnf install -y vim net-tools
+sudo tee /etc/yum.repos.d/redis.repo >/dev/null <<'EOF'
+[Redis]
+name=Redis
+baseurl=https://packages.redis.io/rpm/rockylinux9
+enabled=1
+gpgcheck=1
+gpgkey=https://packages.redis.io/gpg
+EOF
+
+sudo dnf --showduplicates --repo=Redis list redis
 ```
 
-#### 기본 커널 옵션 조정
-```shell
-$ sysctl -w vm.swappiness=0
-$ sysctl -w vm.overcommit_memory=1
-$ sysctl -w vm.max_map_count=262144
-$ sysctl -w net.core.somaxconn=65535
+#### Redis 설치
 
-$ echo "vm.swappiness=0" >> /etc/sysctl.conf
-$ echo "vm.overcommit_memory=1" >> /etc/sysctl.conf
-$ echo "vm.max_map_count=262144" >> /etc/sysctl.conf
-$ echo "net.core.somaxconn=65535" >> /etc/sysctl.conf
+```shell
+# Redis 7.4
+sudo dnf install 'redis-7.4.*'
+
+# Redis 8.12
+sudo dnf install 'redis-8.12.*'
 ```
 
-#### THP 비활성화
+패키지가 없으면 [Docker 예제](../../docker/redis-stack/README.md) 참고.
+
+#### Redis 실행 및 버전 확인
+
 ```shell
-$ echo never > /sys/kernel/mm/transparent_hugepage/enabled
-$ "echo never > /sys/kernel/mm/transparent_hugepage/enabled" >> /etc/rc.local
+sudo systemctl enable --now redis
+redis-cli PING
+redis-cli INFO server | grep '^redis_version:'
 ```
 
-#### Redis 사용자에 대한 ulimit 설정
-```shell
-$ "redis soft    nofile  65535" >> /etc/security/limits.conf
-$ "redis hard    nofile  65535" >> /etc/security/limits.conf
-$ "redis soft    nproc   4096" >> /etc/security/limits.conf
-$ "redis hard    nproc   4096" >> /etc/security/limits.conf
-```
-
-#### Redis 6 설치
-```shell
-$ sudo dnf module enable redis:6 -y
-$ sudo dnf install redis -y
-```
-
-#### Redis 설정 및 서비스 실행
-```shell
-sudo vi /etc/redis.conf
-  bind 0.0.0.0 ::
-  port 6379
-  requirepass redispass
-  maxmemory 500mb
-  maxmemory-policy allkeys-lfu
-  disable-thp yes
-  appendonly no
-
-$ sudo systemctl start redis
-$ sudo systemctl enable redis
-```
-
-#### Redis 테스트
-```shell
-redis-cli
-  AUTH redispass
-  info server
-  info memory
-```
-
+- [공식 RPM 설치 문서](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm/)
+- [install-redis.sh](install-redis.sh) · AlmaLinux 8의 Redis 6 설치용
